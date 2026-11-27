@@ -18,20 +18,24 @@ window = pygame.display.set_mode((GAME_WIDTH, GAME_HEIGHT))
 pygame.display.set_caption("Snake")
 clock = pygame.time.Clock()
 score = 0
+highscore = 0
 font = pygame.font.Font("fonts/pixelfont.ttf", 48)
 
 def get_random(limit):
     return random.randint(0, limit-1) * TILE_SIZE
 
 def reset_game():
-    global snake_velocity, food, score
+    global snake_velocity, food, score, highscore
 
     snake.clear()
     snake.append(pygame.Rect(get_random(COLUMNS), get_random(ROWS), TILE_SIZE, TILE_SIZE))
     food = spawn_food(snake)
     snake_velocity = (0, 0)
     pygame.mixer.music.play(-1)
+    highscore = max(highscore, score)
     score = 0
+    highscore = 0
+
 
 def spawn_food(snake_list):
     while True:
@@ -97,6 +101,12 @@ while True:
 
 
     window.fill(ACHTERGROND)
+    for x in range(0, GAME_WIDTH, TILE_SIZE):
+        pygame.draw.line(window, "darkolivegreen3", (x, 0), (x, GAME_HEIGHT))
+    for y in range(0, GAME_HEIGHT, TILE_SIZE):
+        pygame.draw.line(window, "darkolivegreen3", (0, y), (GAME_WIDTH, y))
+
+
 
     pygame.draw.rect(window, "red", food)
     for snake_part in snake:
@@ -154,6 +164,8 @@ while True:
 
     score_text = font.render(f"Score: {score}", False, "black")
     window.blit(score_text, (260, 10))
+    highscore_text = font.render(f"Record: {highscore}", False, "black")
+    window.blit(highscore_text, (10, 60))
 
     pygame.display.update()
-    clock.tick(10)
+    clock.tick(10 + score // 2)
